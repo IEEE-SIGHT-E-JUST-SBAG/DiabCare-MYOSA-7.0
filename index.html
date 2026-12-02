@@ -1,0 +1,231 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>DiabCare Dashboard</title>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
+<style>
+:root{--bg:#f4f6f9;--card:#fff;--ink:#142033;--muted:#6b778c;--line:#e3e8ef;--accent:#2f6fed;
+  --ok:#1fa971;--warn:#e8a317;--bad:#e5484d;--x:#2f6fed;--y:#1fa971;--z:#f08a24;
+  --shadow:0 1px 2px rgba(20,32,51,.06),0 8px 24px rgba(20,32,51,.06);color-scheme:light}
+@media (prefers-color-scheme:dark){:root{--bg:#0e141d;--card:#162030;--ink:#e8eef7;--muted:#8fa0b8;--line:#243349;
+  --accent:#6aa0ff;--ok:#3ddc97;--warn:#ffc53d;--bad:#ff6b6f;--x:#6aa0ff;--y:#3ddc97;--z:#ffa94d;
+  --shadow:0 1px 2px rgba(0,0,0,.4),0 8px 24px rgba(0,0,0,.35);color-scheme:dark}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+header{display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:space-between;padding:18px 24px}
+h1{font-size:20px;margin:0}h1 small{display:block;font-weight:400;color:var(--muted);font-size:12px}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.status{display:flex;align-items:center;gap:8px;color:var(--muted);font-size:13px}
+.dot{width:10px;height:10px;border-radius:50%;background:var(--muted)}
+.dot.live{background:var(--ok);animation:pulse 1.6s infinite}.dot.err{background:var(--bad)}.dot.demo{background:var(--warn)}
+@keyframes pulse{0%{box-shadow:0 0 0 0 color-mix(in srgb,var(--ok) 60%,transparent)}100%{box-shadow:0 0 0 12px transparent}}
+button,select,input{font:inherit;color:var(--ink)}
+button{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:7px 12px;cursor:pointer;transition:.15s}
+button:hover{border-color:var(--accent);transform:translateY(-1px)}button.primary{background:var(--accent);color:#fff;border-color:var(--accent)}
+input,select{background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:7px 9px;width:100%}
+main{padding:0 24px 40px;max-width:1280px;margin:0 auto}
+.card{background:var(--card);border-radius:16px;box-shadow:var(--shadow);padding:16px 18px;border:1px solid var(--line)}
+.card h2{font-size:13px;text-transform:uppercase;letter-spacing:.8px;color:var(--muted);margin:0 0 10px;font-weight:600}
+.grid{display:grid;gap:16px;margin-bottom:16px}
+.g4{grid-template-columns:repeat(auto-fit,minmax(170px,1fr))}.g2{grid-template-columns:repeat(auto-fit,minmax(380px,1fr))}
+.big{font-size:30px;font-weight:700;line-height:1.1;font-variant-numeric:tabular-nums}
+.sub{color:var(--muted);font-size:13px;margin-top:4px}
+.decision{display:flex;align-items:center;gap:18px;padding:20px 24px;border-radius:18px;border:2px solid var(--ok);
+  background:color-mix(in srgb,var(--ok) 14%,var(--card));transition:all .5s;margin-bottom:16px}
+.decision.l1{border-color:var(--warn);background:color-mix(in srgb,var(--warn) 16%,var(--card))}
+.decision.l2{border-color:var(--bad);background:color-mix(in srgb,var(--bad) 16%,var(--card));animation:alert 1.2s infinite alternate}
+@keyframes alert{to{box-shadow:0 0 22px color-mix(in srgb,var(--bad) 55%,transparent)}}
+.icon{width:54px;height:54px;border-radius:50%;display:grid;place-items:center;font-size:28px;background:var(--ok);color:#fff;transition:.5s;flex:none}
+.l1 .icon{background:var(--warn)}.l2 .icon{background:var(--bad)}
+.decision .t{font-size:26px;font-weight:700}
+.bar{height:8px;border-radius:6px;background:var(--line);overflow:hidden;margin-top:8px}
+.bar>i{display:block;height:100%;width:0;border-radius:6px;transition:width .6s,background .4s}
+.chartbox{position:relative;height:260px}
+.legendnote{font-size:12px;color:var(--muted);margin-top:6px}
+.settings{display:none;margin:0 24px 16px;max-width:1232px}.settings.show{display:block}
+.fields{display:grid;gap:10px;grid-template-columns:repeat(auto-fit,minmax(220px,1fr))}
+label{font-size:12px;color:var(--muted);display:block;margin-bottom:3px}
+.err{color:var(--bad);font-size:13px;margin-top:8px}
+.banner{display:none;margin:0 0 14px;padding:10px 14px;border-radius:12px;background:color-mix(in srgb,var(--warn) 18%,var(--card));border:1px solid var(--warn);font-size:13px}.banner.show{display:block}
+</style>
+</head>
+<body>
+<header>
+  <h1>DiabCare Dashboard<small>Live sensor readings &amp; simple rule-based decision · awareness tool, not a medical device</small></h1>
+  <div class="row">
+    <div class="status"><span class="dot" id="dot"></span><span id="statusText">Connecting…</span></div>
+    <button id="btnPause">❚❚ Pause</button><button id="btnDemo">Demo data</button><button id="btnSettings">⚙ Settings</button>
+  </div>
+</header>
+<section class="settings card" id="settings">
+  <div class="fields">
+    <div><label>Database URL</label><input id="cfgUrl"></div>
+    <div><label>Device folder</label><input id="cfgPath"></div>
+    <div><label>Auth token (only if rules require it)</label><input id="cfgToken" type="password"></div>
+    <div><label>Refresh every</label><select id="cfgPoll"><option value="1000" selected>1 s</option><option value="2000">2 s</option><option value="5000">5 s</option></select></div>
+  </div>
+  <div class="row" style="margin-top:12px"><button class="primary" id="btnSave">Save &amp; connect</button></div>
+  <div class="sub">A token typed into a web page is visible to anyone using it. Prefer read-only database rules and leave this empty.</div>
+  <div class="err" id="errBox"></div>
+</section>
+
+<main>
+  <div class="banner" id="demoBanner">Showing <b>synthetic demo data</b>.</div>
+
+  <div class="decision" id="decision">
+    <div class="icon" id="dIcon">✓</div>
+    <div style="flex:1"><div class="t" id="dText">Waiting for data…</div><div class="sub" id="dReason">—</div></div>
+    <div style="text-align:right"><div class="sub">Activity</div><div class="big" id="kAct" style="font-size:22px">—</div></div>
+  </div>
+
+  <section class="grid g4">
+    <div class="card"><h2>Steps</h2><div class="big" id="kSteps">0</div></div>
+    <div class="card"><h2>Cadence</h2><div class="big"><span id="kCad">0</span><span class="sub"> /min</span></div><div class="bar"><i id="bCad"></i></div></div>
+    <div class="card"><h2>Stride variability</h2><div class="big"><span id="kCV">0</span><span class="sub"> %</span></div><div class="bar"><i id="bCV"></i></div></div>
+    <div class="card"><h2>Peak impact</h2><div class="big"><span id="kPeak">0</span><span class="sub"> g</span></div><div class="bar"><i id="bPeak"></i></div></div>
+    <div class="card"><h2>Motion (RMS)</h2><div class="big"><span id="kRms">0</span><span class="sub"> g</span></div><div class="bar"><i id="bRms"></i></div></div>
+  </section>
+
+  <section class="grid g2">
+    <div class="card"><h2>Accelerometer (g)</h2>
+      <div class="row" id="accNow" style="margin-bottom:6px"></div>
+      <div class="chartbox"><canvas id="chAcc"></canvas></div><div class="legendnote">Click a legend item to hide/show a line. Hover for values.</div></div>
+    <div class="card"><h2>Gyroscope</h2>
+      <div class="row" id="gyrNow" style="margin-bottom:6px"></div>
+      <div class="chartbox"><canvas id="chGyr"></canvas></div></div>
+  </section>
+  <section class="grid g2">
+    <div class="card"><h2>Cadence &amp; stride variability</h2><div class="chartbox"><canvas id="chGait"></canvas></div></div>
+    <div class="card"><h2>Motion level &amp; peak impact</h2>
+      <div class="row" style="margin-bottom:6px"><label style="margin:0">Show last</label>
+        <select id="win" style="width:auto"><option value="20">20 points</option><option value="40" selected>40 points</option><option value="80">80 points</option></select></div>
+      <div class="chartbox"><canvas id="chMotion"></canvas></div></div>
+  </section>
+</main>
+
+<script>
+"use strict";
+const DEF={url:"https://bioflex-237aa-default-rtdb.firebaseio.com",path:"/dysphagiaGuard/device01",token:"",poll:1000};
+const LIM={cv:15,peak:2,cad:70,rms:1.2};   // for the bars / reference lines — same as firmware
+const $=s=>document.querySelector(s), css=n=>getComputedStyle(document.documentElement).getPropertyValue(n).trim();
+let cfg={...DEF}; try{Object.assign(cfg,JSON.parse(localStorage.getItem("dc2")||"{}"))}catch(e){}
+const S={live:null,hist:[],demo:false,paused:false,n:40};
+let timer=null,ch={},demoT=null;
+
+function status(k,t){$("#dot").className="dot "+k;$("#statusText").textContent=t}
+async function get(sub,q){
+  const u=cfg.url.replace(/\/+$/,"")+cfg.path.replace(/\/+$/,"")+sub+".json?"+[q,cfg.token?"auth="+encodeURIComponent(cfg.token):""].filter(Boolean).join("&");
+  const r=await fetch(u,{cache:"no-store"});
+  if(r.status===401||r.status===403)throw new Error("Permission denied — add a token or allow read in database rules.");
+  if(!r.ok)throw new Error("HTTP "+r.status);return r.json();
+}
+async function poll(){
+  if(S.demo||S.paused)return;
+  try{
+    const [live,ev]=await Promise.all([get("/latest"),get("/events","orderBy=%22%24key%22&limitToLast=80")]);
+    S.live=live||null;
+    S.hist=ev?Object.keys(ev).sort().map(k=>ev[k]):[];
+    $("#errBox").textContent="";
+    status(live?"live":"",live?"Live · "+new Date().toLocaleTimeString():"Connected — no data yet");
+    render();
+  }catch(e){status("err","Offline / error");$("#errBox").textContent=e.message}
+}
+function start(){clearInterval(timer);poll();timer=setInterval(poll,cfg.poll)}
+
+/* ---------- UI ---------- */
+function countUp(el,to,d=0){
+  const from=parseFloat(el.dataset.v||"0");el.dataset.v=to;const t0=performance.now();
+  (function f(t){const p=Math.min(1,(t-t0)/600),e=1-Math.pow(1-p,3);el.textContent=(from+(to-from)*e).toFixed(d);if(p<1)requestAnimationFrame(f)})(t0);
+}
+function bar(id,val,max,bad){const b=$(id);b.style.width=Math.min(100,100*val/max)+"%";b.style.background=bad?css("--bad"):css("--ok")}
+function chips(id,vals,labels,cols){
+  $(id).innerHTML=vals.map((v,i)=>`<span style="border:1px solid var(--line);border-radius:999px;padding:3px 10px;font-size:13px;font-variant-numeric:tabular-nums"><b style="color:${cols[i]}">${labels[i]}</b> ${v==null?"—":v.toFixed(2)}</span>`).join("");
+}
+function renderLive(){
+  const L=S.live,box=$("#decision");
+  if(!L){$("#dText").textContent="Waiting for data…";return}
+  const lv=L.level||0;box.className="decision l"+lv;
+  $("#dIcon").textContent=["✓","!","⚠"][lv];
+  $("#dText").textContent=L.decision||"—";
+  $("#dReason").textContent=(L.reasons&&L.reasons.trim())?"Because: "+L.reasons.trim().replace(/;$/,""):(L.sensorOk===false?"Sensor error":"All readings within limits");
+  $("#kAct").textContent=L.activity||"—";
+  countUp($("#kSteps"),L.steps||0);countUp($("#kCad"),L.cadence||0);countUp($("#kCV"),L.strideCV||0,1);
+  countUp($("#kPeak"),L.peakAccel||0,2);countUp($("#kRms"),L.rms||0,2);
+  bar("#bCad",L.cadence||0,140,L.cadence>0&&L.cadence<LIM.cad);bar("#bCV",L.strideCV||0,30,L.strideCV>LIM.cv);
+  bar("#bPeak",L.peakAccel||0,4,L.peakAccel>LIM.peak);bar("#bRms",L.rms||0,2,L.rms>LIM.rms);
+  chips("#accNow",[L.ax,L.ay,L.az],["X","Y","Z"],[css("--x"),css("--y"),css("--z")]);
+  chips("#gyrNow",[L.gx,L.gy,L.gz],["X","Y","Z"],[css("--x"),css("--y"),css("--z")]);
+}
+function opts(){
+  const m=css("--muted"),g=css("--line");
+  return{responsive:true,maintainAspectRatio:false,animation:{duration:500,easing:"easeOutQuart"},interaction:{mode:"index",intersect:false},
+    plugins:{legend:{labels:{color:m,boxWidth:12}},tooltip:{backgroundColor:"#142033",padding:10}},
+    scales:{x:{ticks:{color:m,maxRotation:0,autoSkip:true},grid:{display:false}},y:{ticks:{color:m},grid:{color:g}}}};
+}
+function line(label,data,color,extra={}){return{label,data,borderColor:color,backgroundColor:color,tension:.35,borderWidth:2.2,pointRadius:0,pointHoverRadius:5,...extra}}
+function tl(b,i){return b.epoch?new Date(b.epoch*1000).toLocaleTimeString([],{hour:"2-digit",minute:"2-digit",second:"2-digit"}):Math.round((b.uptimeMs||0)/1000)+" s"}
+function series(){
+  let h=S.hist.slice(-S.n);
+  if(S.live&&(!h.length||h[h.length-1].uptimeMs!==S.live.uptimeMs||S.live.epoch!==h[h.length-1].epoch)&&S.live.ax!=null)h=[...h,S.live].slice(-S.n);
+  return h;
+}
+function renderCharts(){
+  const h=series(),lab=h.map(tl),x=css("--x"),y=css("--y"),z=css("--z");
+  const set=(c,labels,ds,mod)=>{c.data.labels=labels;
+    // keep hidden-state when user toggled legend items
+    ds.forEach((d,i)=>{const old=c.data.datasets[i];if(old&&old.label===d.label&&c.getDatasetMeta(i).hidden)d.hidden=true});
+    c.data.datasets=ds;c.options=opts();if(mod)mod(c.options);c.update()};
+  set(ch.acc,lab,[line("X",h.map(r=>r.ax),x),line("Y",h.map(r=>r.ay),y),line("Z",h.map(r=>r.az),z)]);
+  set(ch.gyr,lab,[line("X",h.map(r=>r.gx),x),line("Y",h.map(r=>r.gy),y),line("Z",h.map(r=>r.gz),z)]);
+  set(ch.gait,lab,[line("Cadence (steps/min)",h.map(r=>r.cadence),css("--accent"),{yAxisID:"y"}),
+                   line("Stride CV (%)",h.map(r=>r.strideCV),css("--warn"),{yAxisID:"y1"}),
+                   line("CV limit",h.map(()=>LIM.cv),css("--bad"),{yAxisID:"y1",borderDash:[6,5],borderWidth:1.5})],
+      o=>{o.scales.y1={position:"right",ticks:{color:css("--muted")},grid:{display:false}}});
+  set(ch.motion,lab,[line("RMS (g)",h.map(r=>r.rms),css("--ok"),{fill:true,backgroundColor:css("--ok")+"22"}),
+                     line("Peak (g)",h.map(r=>r.peakAccel),css("--z")),
+                     line("Peak limit",h.map(()=>LIM.peak),css("--bad"),{borderDash:[6,5],borderWidth:1.5})]);
+}
+function render(){renderLive();renderCharts()}
+function init(){
+  const mk=id=>new Chart($(id),{type:"line",data:{labels:[],datasets:[]},options:opts()});
+  ch={acc:mk("#chAcc"),gyr:mk("#chGyr"),gait:mk("#chGait"),motion:mk("#chMotion")};
+}
+
+/* ---------- demo ---------- */
+function demoTick(){
+  const t=(S._t=(S._t||0)+1),walking=Math.sin(t/25)>-.3,phase=t/2.2;
+  const bad=Math.sin(t/60)>.6;
+  const r={uptimeMs:t*1000,epoch:Math.floor(Date.now()/1000),sensorOk:true,
+    ax:walking?.35*Math.sin(phase):.01,ay:walking?.2*Math.cos(phase):.02,az:1+(walking?.3*Math.sin(phase*2):0),
+    gx:walking?20*Math.sin(phase):1,gy:walking?90*Math.sin(phase+1):1,gz:walking?15*Math.cos(phase):1,
+    rms:walking?.35+Math.random()*.1+(bad?.3:0):.01,peakAccel:walking?1.2+Math.random()*.3+(bad?1.1:0):.03,
+    activity:walking?"Walking":"Static",steps:Math.floor(t*1.7),
+    cadence:walking?104-(bad?30:0)+Math.random()*4:0,strideCV:walking?4+(bad?14:0)+Math.random()*2:0};
+  let lv=0,why="";
+  if(walking){if(r.strideCV>LIM.cv){lv++;why+="irregular stride; "}if(r.peakAccel>LIM.peak){lv++;why+="high impact; "}if(r.cadence<LIM.cad){lv++;why+="slow cadence; "}}
+  r.level=Math.min(2,lv);r.reasons=why;r.decision=!walking?"Resting":lv==0?"Normal walking":lv==1?"Check gait":"ALERT";
+  S.live=r;S.hist.push(r);if(S.hist.length>80)S.hist.shift();render();
+}
+function toggleDemo(){
+  S.demo=!S.demo;$("#demoBanner").classList.toggle("show",S.demo);$("#btnDemo").textContent=S.demo?"Use live data":"Demo data";
+  clearInterval(demoT);
+  if(S.demo){clearInterval(timer);S.hist=[];S.live=null;S._t=0;status("demo","Demo mode (synthetic)");demoT=setInterval(()=>{if(!S.paused)demoTick()},1000);demoTick()}
+  else{S.live=null;S.hist=[];status("","Connecting…");start()}
+}
+
+/* ---------- wiring ---------- */
+$("#btnSettings").onclick=()=>$("#settings").classList.toggle("show");
+$("#btnDemo").onclick=toggleDemo;
+$("#btnPause").onclick=()=>{S.paused=!S.paused;$("#btnPause").textContent=S.paused?"▶ Resume":"❚❚ Pause"};
+$("#win").onchange=e=>{S.n=+e.target.value;renderCharts()};
+$("#btnSave").onclick=()=>{cfg={url:$("#cfgUrl").value.trim(),path:$("#cfgPath").value.trim()||DEF.path,token:$("#cfgToken").value.trim(),poll:+$("#cfgPoll").value};
+  try{localStorage.setItem("dc2",JSON.stringify({url:cfg.url,path:cfg.path,poll:cfg.poll}))}catch(e){}
+  if(S.demo)toggleDemo();else start()};
+matchMedia("(prefers-color-scheme: dark)").addEventListener("change",render);
+$("#cfgUrl").value=cfg.url;$("#cfgPath").value=cfg.path;$("#cfgPoll").value=String(cfg.poll);
+init();render();start();
+</script>
+</body>
+</html>
