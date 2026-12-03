@@ -74,7 +74,7 @@ Source repository: <https://github.com/IEEE-SIGHT-E-JUST-SBAG/DiabCare-MYOSA-7.0
 </p>
 
 <p align="center">
-<img src="/assets/images/DiabCare/diabcare-app.jpg" width="800"><br/>
+<img src="/assets/images/DiabCare/diabcare-app.jpg.png" width="800"><br/>
 <i>Flutter app: patient view and clinician trend view</i>
 </p>
 
