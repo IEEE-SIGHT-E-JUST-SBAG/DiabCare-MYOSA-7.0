@@ -82,10 +82,7 @@ Source repository: <https://github.com/IEEE-SIGHT-E-JUST-SBAG/DiabCare-MYOSA-7.0
 
 **Live demonstration video (normal walking, simulated asymmetry, fault handling)**
 
-<video controls width="100%" preload="metadata" playsinline>
-<source src="diabcare-demo.mp4" type="video/mp4">
-Your browser cannot play this video. <a href="diabcare-demo.mp4">Download the demo video (MP4)</a>.
-</video>
+<https://www.youtube.com/watch?v=DQapD-B9VgA>
 
 ---
 
