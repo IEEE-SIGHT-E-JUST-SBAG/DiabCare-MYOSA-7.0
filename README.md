@@ -14,6 +14,13 @@ tags:
 - Gait Analysis
 ---
 
+# DiabCare: Smart Diabetic Mobility and Foot-Risk Monitoring
+
+<p align="center">
+<img src="/assets/images/DiabCare/diabcare-cover.jpg" width="800"><br/>
+<i>DiabCare worn on the lateral ankle with the OLED facing upward</i>
+</p>
+
 > A MYOSA-based ankle wearable that turns everyday walking into simple, traceable follow-up indicators for people with diabetes and their clinicians.
 
 ---
@@ -57,11 +64,6 @@ Source repository: <https://github.com/IEEE-SIGHT-E-JUST-SBAG/DiabCare-MYOSA-7.0
 ### **Images**
 
 <p align="center">
-<img src="/assets/images/DiabCare/diabcare-cover.jpg" width="800"><br/>
-<i>DiabCare worn on the lateral ankle with the OLED facing upward</i>
-</p>
-
-<p align="center">
 <img src="/assets/images/DiabCare/diabcare-hardware.jpg" width="800"><br/>
 <i>MYOSA ESP32 motherboard, MPU6050, OLED and Li-Po battery inside the 3D-printed enclosure</i>
 </p>
@@ -78,12 +80,11 @@ Source repository: <https://github.com/IEEE-SIGHT-E-JUST-SBAG/DiabCare-MYOSA-7.0
 
 ### **Videos**
 
-**Video 1: Full live demonstration (normal walking, simulated asymmetry, fault handling)**
+**Live demonstration video (normal walking, simulated asymmetry, fault handling)**
 
 <video controls width="100%">
-<source src="/diabcare-demo.mp4" type="video/mp4">
+<source src="diabcare-demo.mp4" type="video/mp4">
 </video>
-
 
 ---
 
