@@ -74,7 +74,7 @@ Source repository: <https://github.com/IEEE-SIGHT-E-JUST-SBAG/DiabCare-MYOSA-7.0
 </p>
 
 <p align="center">
-<img src="/assets/images/DiabCare/diabcare-app.jpg" width="800"><br/>
+<img src="/assets/images/DiabCare/diabcare-app.jpg.png" width="800"><br/>
 <i>Flutter app: patient view and clinician trend view</i>
 </p>
 
@@ -83,8 +83,8 @@ Source repository: <https://github.com/IEEE-SIGHT-E-JUST-SBAG/DiabCare-MYOSA-7.0
 **Live demonstration video (normal walking, simulated asymmetry, fault handling)**
 
 <video controls width="100%" preload="metadata" playsinline>
-<source src="/diabcare-demo.mp4" type="video/mp4">
-Your browser cannot play this video. <a href="/diabcare-demo.mp4">Download the demo video (MP4)</a>.
+<source src="diabcare-demo.mp4" type="video/mp4">
+Your browser cannot play this video. <a href="diabcare-demo.mp4">Download the demo video (MP4)</a>.
 </video>
 
 ---
