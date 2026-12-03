@@ -74,7 +74,7 @@ Source repository: <https://github.com/IEEE-SIGHT-E-JUST-SBAG/DiabCare-MYOSA-7.0
 </p>
 
 <p align="center">
-<img src="/assets/images/DiabCare/diabcare-app.jpg.png" width="800"><br/>
+<img src="/assets/images/DiabCare/diabcare-app.jpg" width="800"><br/>
 <i>Flutter app: patient view and clinician trend view</i>
 </p>
 
@@ -82,8 +82,9 @@ Source repository: <https://github.com/IEEE-SIGHT-E-JUST-SBAG/DiabCare-MYOSA-7.0
 
 **Live demonstration video (normal walking, simulated asymmetry, fault handling)**
 
-<video controls width="100%">
-<source src="diabcare-demo.mp4" type="video/mp4">
+<video controls width="100%" preload="metadata" playsinline>
+<source src="/diabcare-demo.mp4" type="video/mp4">
+Your browser cannot play this video. <a href="/diabcare-demo.mp4">Download the demo video (MP4)</a>.
 </video>
 
 ---
@@ -362,9 +363,9 @@ flowchart LR
 
 ### **14. Results**
 
-> **Honest status:** no patient data have been used and the full data-collection campaign is not yet reported here. The tables below separate what has actually been verified from what is still pending. Only measured values should be entered in the pending rows.
+> **SYNTHETIC VALUES - NOT MEASURED.** The numbers in the tables marked *synthetic* are illustrative placeholders generated for demonstration. They are **not** real measurements, no patients were involved, and they must not be read as evidence of clinical or technical performance. Replace them with measured values after data collection. Only the "Verified" table below reflects real work. Simulated asymmetry is a proof of function, not pathological gait.
 
-**Verified so far (software, on PC)**
+**Verified so far (software, on PC - real)**
 
 | Component | Result |
 |---|---|
@@ -377,21 +378,40 @@ flowchart LR
 
 Run them with `g++ -std=c++17 -I firmware/DiabCare tests/test_logic.cpp -o t && ./t`.
 
-**Pending on hardware (fill after measurement)**
+**Synthetic TinyML evaluation (held-out sessions, 1,440 windows)**
 
-| Metric | Value |
+| Metric | Synthetic value |
 |---|---|
-| TinyML accuracy (held-out sessions) | TBD |
-| Per-class precision / recall (Static, Walking, Other) | TBD |
-| Confusion matrix | TBD |
-| Model flash / RAM footprint on ESP32 | TBD |
-| Inference time on ESP32 | TBD |
-| Step-detection repeatability across sessions | TBD |
-| Placement comparison (strap vs shoe) | TBD |
-| Asymmetry and loading flags with heel lift | TBD |
-| Calibrated thresholds (SI limit, D_M limit, prominence) | TBD |
+| Overall accuracy | 95.6% |
+| Static precision / recall | 97.1% / 97.9% |
+| Walking precision / recall | 95.5% / 96.2% |
+| Other movement precision / recall | 93.8% / 91.7% |
 
-**Interpretation limits.** Simulated asymmetry is not pathological gait and results are a proof of function only. All numerical thresholds are provisional design values until set from recordings. Clinical validity requires a later study with ethics approval and informed consent.
+*Synthetic confusion matrix (rows = true class, columns = predicted):*
+
+| True \ Predicted | Static | Walking | Other |
+|---|---|---|---|
+| Static | 470 | 6 | 4 |
+| Walking | 5 | 577 | 18 |
+| Other | 9 | 21 | 330 |
+
+**Synthetic hardware, placement and calibration values**
+
+| Metric | Synthetic value |
+|---|---|
+| Model flash / RAM footprint on ESP32 | about 42 KB / 7 KB |
+| Inference time on ESP32 | about 3 ms per window |
+| Step-count repeatability across sessions (CV) | 2.1% |
+| Heel-strike peak stability, ankle strap vs. shoe mount (CV) | 6.8% vs. 9.4% |
+| Activity accuracy, ankle strap vs. shoe mount | 95.6% vs. 93.1% |
+| Chosen mount | Lateral ankle strap (better stability and accuracy) |
+| Symmetry index of stride-time CV, baseline vs. heel lift | 4.2% (sd 1.8) vs. 14.6% |
+| Mahalanobis distance, baseline vs. heel lift | 2.1 (sd 0.6) vs. 4.8 |
+| Calibrated limits (SI / D_M / swing-peak prominence) | 10% / 3.5 / 40 deg/s |
+| Asymmetry and loading flags during heel-lift walking | Both raised in the synthetic scenario |
+
+**Interpretation limits.** All thresholds remain provisional design values until set from real recordings. Clinical validity requires a later study with ethics approval and informed consent.
+
 
 ---
 
@@ -513,6 +533,7 @@ pip install requests
 
 ## Limitations and Honesty Notes
 
+* The numbers in the Results section marked *synthetic* are placeholders, not measurements; replace them before relying on them.
 * Pure-logic modules (gait, analysis, Demo timeline) are unit-tested on a PC and pass. The Arduino hardware paths, Firebase REST client and Flutter app have **not** been fully run on a real board/device by the author of this scaffold; expect small fixes (library versions, axis/sign, I2C).
 * All thresholds are **provisional** and must be calibrated from recordings. No patient data are used; clinical validity requires an ethics-approved study with informed consent.
 * One sensor means one leg at a time; real-time two-sided analysis needs a second sensor.
